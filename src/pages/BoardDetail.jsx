@@ -1,5 +1,12 @@
 import { useEffect, useState } from "react"
-import { getLists, createList, getTasks, createTask } from "../services/api"
+import {
+  getLists,
+  createList,
+  getTasks,
+  createTask,
+  deleteList,
+  deleteTask
+} from "../services/api"
 
 function BoardDetail({ token, board, goBack }) {
   const [lists, setLists] = useState([])
@@ -43,6 +50,16 @@ function BoardDetail({ token, board, goBack }) {
     }
   }
 
+  async function handleDeleteList(listId) {
+    try {
+      await deleteList(token, board.id, listId)
+      loadLists()
+    } catch (error) {
+      console.error(error)
+      alert("Could not delete list")
+    }
+  }
+
   async function handleCreateTask(listId) {
     const input = taskInputs[listId]
 
@@ -72,6 +89,16 @@ function BoardDetail({ token, board, goBack }) {
     }
   }
 
+  async function handleDeleteTask(listId, taskId) {
+    try {
+      await deleteTask(token, board.id, listId, taskId)
+      loadLists()
+    } catch (error) {
+      console.error(error)
+      alert("Could not delete task")
+    }
+  }
+
   function handleTaskInputChange(listId, field, value) {
     setTaskInputs((prev) => ({
       ...prev,
@@ -83,39 +110,48 @@ function BoardDetail({ token, board, goBack }) {
   }
 
   return (
-    <div style={{ padding: "20px" }}>
-      <button onClick={goBack}>Back</button>
-
-      <h2>{board.name}</h2>
-
-      <div style={{ marginBottom: "20px" }}>
-        <input
-          placeholder="New list name"
-          value={listName}
-          onChange={(e) => setListName(e.target.value)}
-        />
-        <button onClick={handleCreateList}>Create List</button>
+    <div className="page">
+      <div className="header">
+        <div className="row">
+          <button className="muted-button" onClick={goBack}>Back</button>
+          <div>
+            <h1 style={{ margin: 0 }}>{board.name}</h1>
+            <p style={{ margin: "6px 0 0 0" }}>Board detail</p>
+          </div>
+        </div>
       </div>
 
-      <div
-        style={{
-          display: "flex",
-          gap: "16px",
-          alignItems: "flex-start",
-          overflowX: "auto"
-        }}
-      >
+      <div className="card" style={{ marginBottom: "20px" }}>
+        <div className="row">
+          <input
+            placeholder="New list name"
+            value={listName}
+            onChange={(e) => setListName(e.target.value)}
+            style={{ flex: 1 }}
+          />
+          <button onClick={handleCreateList}>Create List</button>
+        </div>
+      </div>
+
+      <div className="columns">
         {lists.map((list) => (
-          <div
-            key={list.id}
-            style={{
-              minWidth: "280px",
-              background: "#f4f5f7",
-              padding: "12px",
-              borderRadius: "10px"
-            }}
-          >
-            <h3>{list.name}</h3>
+          <div key={list.id} className="column-card">
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: "12px"
+              }}
+            >
+              <h3 style={{ margin: 0 }}>{list.name}</h3>
+              <button
+                className="danger-button"
+                onClick={() => handleDeleteList(list.id)}
+              >
+                Delete
+              </button>
+            </div>
 
             <div style={{ marginBottom: "12px" }}>
               <input
@@ -143,18 +179,24 @@ function BoardDetail({ token, board, goBack }) {
 
             <div>
               {(tasksByList[list.id] || []).map((task) => (
-                <div
-                  key={task.id}
-                  style={{
-                    background: "white",
-                    padding: "10px",
-                    borderRadius: "8px",
-                    marginBottom: "8px",
-                    boxShadow: "0 1px 3px rgba(0,0,0,0.1)"
-                  }}
-                >
-                  <strong>{task.title}</strong>
-                  <p style={{ margin: "6px 0 0 0" }}>{task.description}</p>
+                <div key={task.id} className="task-card">
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center"
+                    }}
+                  >
+                    <strong>{task.title}</strong>
+                    <button
+                      className="danger-button"
+                      onClick={() => handleDeleteTask(list.id, task.id)}
+                    >
+                      X
+                    </button>
+                  </div>
+
+                  <p style={{ margin: "8px 0 0 0" }}>{task.description}</p>
                 </div>
               ))}
             </div>

@@ -28,11 +28,18 @@ export async function getBoards(token) {
     }
   })
 
+  if (res.status === 401) {
+    throw new Error("Unauthorized")
+  }
+
+  if (!res.ok) {
+    throw new Error("Failed to load boards")
+  }
+
   return res.json()
 }
 
 export async function createBoard(token, name) {
-
   const res = await fetch(`${API_URL}/boards`, {
     method: "POST",
     headers: {
@@ -43,6 +50,14 @@ export async function createBoard(token, name) {
       name
     })
   })
+
+  if (res.status === 401) {
+    throw new Error("Unauthorized")
+  }
+
+  if (!res.ok) {
+    throw new Error("Failed to create board")
+  }
 
   return res.json()
 }
@@ -114,4 +129,55 @@ export async function createTask(token, boardId, listId, title, description, pos
   }
 
   return res.json()
+}
+
+export async function deleteBoard(token, boardId) {
+  const res = await fetch(`${API_URL}/boards/${boardId}`, {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`
+    }
+  })
+
+  if (res.status === 401) {
+    throw new Error("Unauthorized")
+  }
+
+  if (!res.ok) {
+    throw new Error("Failed to delete board")
+  }
+}
+
+export async function deleteList(token, boardId, listId) {
+  const res = await fetch(`${API_URL}/boards/${boardId}/lists/${listId}`, {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`
+    }
+  })
+
+  if (res.status === 401) {
+    throw new Error("Unauthorized")
+  }
+
+  if (!res.ok) {
+    throw new Error("Failed to delete list")
+  }
+}
+
+export async function deleteTask(token, boardId, listId, taskId) {
+  const res = await fetch(`${API_URL}/boards/${boardId}/lists/${listId}/tasks/${taskId}`, {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`
+    }
+  })
+
+  if (res.status === 401) {
+    throw new Error("Unauthorized")
+  }
+
+  if (!res.ok) {
+    throw new Error("Failed to delete task")
+  }
 }

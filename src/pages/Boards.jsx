@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react"
-import { getBoards, createBoard } from "../services/api"
+import { getBoards, createBoard, deleteBoard } from "../services/api"
 import BoardDetail from "./BoardDetail"
 
-function Boards({ token }) {
+function Boards({ token, onLogout }) {
   const [boards, setBoards] = useState([])
   const [name, setName] = useState("")
   const [selectedBoard, setSelectedBoard] = useState(null)
@@ -13,6 +13,13 @@ function Boards({ token }) {
       setBoards(data)
     } catch (error) {
       console.error(error)
+
+      if (error.message === "Unauthorized") {
+        alert("Session expired. Please login again.")
+        onLogout()
+        return
+      }
+
       alert("Could not load boards")
     }
   }
@@ -30,7 +37,31 @@ function Boards({ token }) {
       loadBoards()
     } catch (error) {
       console.error(error)
+
+      if (error.message === "Unauthorized") {
+        alert("Session expired. Please login again.")
+        onLogout()
+        return
+      }
+
       alert("Could not create board")
+    }
+  }
+
+  async function handleDeleteBoard(boardId) {
+    try {
+      await deleteBoard(token, boardId)
+      loadBoards()
+    } catch (error) {
+      console.error(error)
+
+      if (error.message === "Unauthorized") {
+        alert("Session expired. Please login again.")
+        onLogout()
+        return
+      }
+
+      alert("Could not delete board")
     }
   }
 
@@ -45,28 +76,52 @@ function Boards({ token }) {
   }
 
   return (
-    <div>
-      <h2>Your Boards</h2>
+    <div className="page">
+      <div className="header">
+        <div>
+          <h1 style={{ margin: 0 }}>Trackr</h1>
+          <p style={{ margin: "6px 0 0 0" }}>Your boards</p>
+        </div>
 
-      <input
-        placeholder="Board name"
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-      />
+        <button className="muted-button" onClick={onLogout}>
+          Logout
+        </button>
+      </div>
 
-      <button onClick={handleCreateBoard}>
-        Create Board
-      </button>
+      <div className="card">
+        <div className="row">
+          <input
+            placeholder="Board name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            style={{ flex: 1 }}
+          />
 
-      <ul>
-        {boards.map((board) => (
-          <li key={board.id}>
-            <button onClick={() => setSelectedBoard(board)}>
-              {board.name}
-            </button>
-          </li>
-        ))}
-      </ul>
+          <button onClick={handleCreateBoard}>
+            Create Board
+          </button>
+        </div>
+
+        <ul className="board-list">
+          {boards.map((board) => (
+            <li key={board.id} className="board-item">
+              <button
+                onClick={() => setSelectedBoard(board)}
+                className="muted-button"
+              >
+                {board.name}
+              </button>
+
+              <button
+                onClick={() => handleDeleteBoard(board.id)}
+                className="danger-button"
+              >
+                Delete
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   )
 }
